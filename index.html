@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>З Днем народження, Юліє! 🎉</title>
+  <style>
+    :root {
+      --bg: linear-gradient(125deg, #ff9a9e, #fad0c4, #a1c4fd, #fbc2eb, #f6d5f7);
+      --glass: rgba(255, 255, 255, 0.25);
+      --glass-border: rgba(255, 255, 255, 0.4);
+      --text: #2d3436;
+      --accent: #ff6b9d;
+      --gold: #f8b500;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+      position: relative;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    canvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 999;
+    }
+    .container {
+      max-width: 800px; margin: 0 auto; padding: 40px 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 30px;
+      position: relative; z-index: 10;
+    }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3.5rem); text-align: center;
+      background: linear-gradient(45deg, #fff, #ffd700, #ff9a9e);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 4px 15px rgba(0,0,0,0.15);
+      animation: floatTitle 3s ease-in-out infinite;
+    }
+    @keyframes floatTitle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .subtitle { font-size: 1.3rem; text-align: center; opacity: 0.9; }
+
+    /* 🎂 Торт зі свічками */
+    .cake-box {
+      background: var(--glass); backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border); border-radius: 20px;
+      padding: 25px; text-align: center; width: 100%; max-width: 400px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    }
+    .cake-emoji { font-size: 4rem; display: inline-block; animation: bounce 2s infinite; }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .candles { display: flex; justify-content: center; gap: 15px; margin-top: 10px; }
+    .candle {
+      font-size: 2.2rem; cursor: pointer; transition: 0.3s; filter: drop-shadow(0 0 8px #ffa502);
+      position: relative;
+    }
+    .candle::after {
+      content: '💨'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%) scale(0);
+      opacity: 0; transition: 0.4s; font-size: 1.5rem;
+    }
+    .candle.out { filter: grayscale(100%); transform: scale(0.8); opacity: 0.6; }
+    .candle.out::after { transform: translateX(-50%) scale(1); opacity: 1; }
+
+    /* 💌 Генератор побажань */
+    .wish-box {
+      background: var(--glass); backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border); border-radius: 20px;
+      padding: 20px; width: 100%; max-width: 500px; text-align: center;
+    }
+    #wish-text {
+      min-height: 60px; font-size: 1.2rem; line-height: 1.5; margin-bottom: 15px;
+      font-style: italic; transition: opacity 0.3s;
+    }
+    .btn {
+      background: linear-gradient(45deg, var(--accent), var(--gold));
+      color: white; border: none; padding: 12px 24px; border-radius: 50px;
+      font-size: 1rem; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px rgba(255,107,157,0.4);
+    }
+    .btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 6px 20px rgba(255,107,157,0.6); }
+
+    /* 🎴 Flip-картки */
+    .cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 15px; width: 100%; max-width: 600px;
+    }
+    .flip-card {
+      background: transparent; height: 140px; perspective: 1000px; cursor: pointer;
+    }
+    .flip-card-inner {
+      position: relative; width: 100%; height: 100%; text-align: center;
+      transition: transform 0.6s; transform-style: preserve-3d;
+    }
+    .flip-card:hover .flip-card-inner, .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+    .flip-card-front, .flip-card-back {
+      position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+      display: flex; align-items: center; justify-content: center; border-radius: 15px;
+      background: var(--glass); backdrop-filter: blur(8px); border: 1px solid var(--glass-border);
+      font-weight: bold; padding: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+    .flip-card-front { font-size: 2.5rem; }
+    .flip-card-back { transform: rotateY(180deg); background: rgba(255,255,255,0.85); color: var(--text); font-size: 1rem; }
+
+    /* 🎈 Повітряні кульки */
+    .balloon {
+      position: fixed; bottom: -100px; font-size: 2.5rem; cursor: pointer;
+      animation: rise linear forwards; z-index: 50; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+    }
+    @keyframes rise { to { transform: translateY(-120vh) rotate(15deg); } }
+
+    .mega-btn {
+      background: linear-gradient(135deg, #ff416c, #ff4b2b);
+      padding: 16px 32px; font-size: 1.2rem; font-weight: bold;
+      box-shadow: 0 0 20px rgba(255,65,108,0.5);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 20px rgba(255,65,108,0.5); } 50% { box-shadow: 0 0 40px rgba(255,65,108,0.8); } }
+
+    @media (max-width: 600px) {
+      h1 { font-size: 2rem; }
+      .cards-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+  <div class="container">
+    <h1>Юліє, з Днем народження! 🌸</h1>
+    <p class="subtitle">Клікай, дуй, гортай та насолоджуйся святом!</p>
+
+    <div class="cake-box">
+      <div class="cake-emoji">🎂</div>
+      <p style="margin: 10px 0;">Натисни на свічки, щоб задмухати їх ✨</p>
+      <div class="candles">
+        <span class="candle" onclick="blow(this)">🕯️</span>
+        <span class="candle" onclick="blow(this)">🕯️</span>
+        <span class="candle" onclick="blow(this)">🕯️</span>
+        <span class="candle" onclick="blow(this)">🕯️</span>
+        <span class="candle" onclick="blow(this)">🕯️</span>
+      </div>
+    </div>
+
+    <div class="wish-box">
+      <p id="wish-text">Тут з'явиться твоє персональне побажання...</p>
+      <button class="btn" onclick="newWish()">💌 Отримати побажання</button>
+    </div>
+
+    <div class="cards-grid">
+      <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front">💖</div><div class="flip-card-back">Любові без меж!</div></div></div>
+      <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front">🌟</div><div class="flip-card-back">Мрій, що збуваються!</div></div></div>
+      <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front">🎁</div><div class="flip-card-back">Приємних сюрпризів!</div></div></div>
+      <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front">🌈</div><div class="flip-card-back">Яскравих емоцій!</div></div></div>
+      <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front">🕊️</div><div class="flip-card-back">Внутрішнього миру!</div></div></div>
+      <div class="flip-card"><div class="flip-card-inner"><div class="flip-card-front">🚀</div><div class="flip-card-back">Кар'єрного зльоту!</div></div></div>
+    </div>
+
+    <button class="btn mega-btn" onclick="megaShow()">🎇 ЗАПУСТИТИ ФЕЄРІЮ!</button>
+  </div>
+
+  <script>
+    // 🎨 Canvas налаштування
+    const canvas = document.getElementById('fx');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    window.addEventListener('resize', () => { canvas.width = innerWidth; canvas.height = innerHeight; });
+
+    let particles = [];
+    const colors = ['#ff6b9d','#f8b500','#4ecdc4','#ff9a9e','#a1c4fd','#c44569','#fff'];
+
+    function createParticle(x, y, type = 'confetti') {
+      const p = {
+        x, y, type,
+        size: Math.random() * 8 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedX: (Math.random() - 0.5) * 8,
+        speedY: Math.random() * -6 - 2,
+        gravity: 0.15,
+        rotation: Math.random() * 360,
+        spin: (Math.random() - 0.5) * 0.3,
+        life: 1
+      };
+      if (type === 'sparkle') { p.size = Math.random() * 4 + 2; p.speedY = Math.random() * -3 - 1; p.life = 0.6; }
+      particles.push(p);
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach((p, i) => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.life;
+        if (p.type === 'confetti') ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+        else { ctx.beginPath(); ctx.arc(0, 0, p.size, 0, Math.PI*2); ctx.fill(); }
+        ctx.restore();
+        p.x += p.speedX; p.y += p.speedY; p.speedY += p.gravity;
+        p.rotation += p.spin; p.life -= 0.01;
+        if (p.life <= 0) particles.splice(i, 1);
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    function burst(x, y, count = 30, type = 'confetti') {
+      for(let i=0; i<count; i++) createParticle(x, y, type);
+    }
+
+    // 🎯 Курсор-іскорки
+    document.addEventListener('mousemove', e => {
+      if (Math.random() > 0.8) createParticle(e.clientX, e.clientY, 'sparkle');
+    });
+
+    // 🕯️ Задмухування свічок
+    let outCandles = 0;
+    function blow(el) {
+      if (el.classList.contains('out')) return;
+      el.classList.add('out');
+      outCandles++;
+      burst(el.getBoundingClientRect().x + 15, el.getBoundingClientRect().y, 15, 'sparkle');
+      if (outCandles === 5) {
+        setTimeout(() => {
+          document.querySelector('.cake-emoji').textContent = '🎉';
+          burst(window.innerWidth/2, window.innerHeight/2, 150);
+        }, 300);
+      }
+    }
+
+    // 💌 Генерація побажань
+    const wishes = [
+      "Бажаю, щоб кожен ранок починався з посмішки, а кожен вечір — з гарного настрою!",
+      "Хай життя буде схоже на найкращу книгу: з цікавими сюжетними поворотами та щасливим кінцем!",
+      "Бажаю натхнення, що не згасає, і людей, що надихають!",
+      "Нехай гаманець завжди буде повним, а серце — легким!",
+      "Хай кожен твій день буде наповнений кавою, обіймами та маленькими дивами!",
+      "Бажаю здоров'я, яке не підводить, та мрій, що стають реальністю!",
+      "Хай доля дарує лише ті сюрпризи, від яких ростуть крила!",
+      "Бажаю вірити в себе так само сильно, як інші вірять у тебе!",
+      "Нехай кожен рік буде яскравішим за попередній!",
+      "Бажаю завжди знати, чого хочеш, і мати сили цього досягти!"
+    ];
+    let lastWish = -1;
+    function newWish() {
+      let idx;
+      do { idx = Math.floor(Math.random() * wishes.length); } while (idx === lastWish);
+      lastWish = idx;
+      const el = document.getElementById('wish-text');
+      el.style.opacity = 0;
+      setTimeout(() => {
+        el.textContent = wishes[idx];
+        el.style.opacity = 1;
+        burst(el.getBoundingClientRect().x + el.offsetWidth/2, el.getBoundingClientRect().y + 20, 20, 'sparkle');
+      }, 200);
+    }
+
+    // 🎈 Повітряні кульки
+    function spawnBalloon() {
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.textContent = ['🎈','🎈','🎈','🎈'][Math.floor(Math.random()*4)];
+      b.style.left = Math.random() * 90 + 5 + '%';
+      b.style.color = `hsl(${Math.random()*360}, 70%, 60%)`;
+      b.style.animationDuration = (Math.random() * 4 + 5) + 's';
+      b.addEventListener('click', e => {
+        burst(e.clientX, e.clientY, 40);
+        b.remove();
+      });
+      document.body.appendChild(b);
+      setTimeout(() => b.remove(), 10000);
+    }
+    setInterval(spawnBalloon, 1200);
+
+    // 🎇 Феєрія
+    function megaShow() {
+      for(let i=0; i<5; i++) setTimeout(() => burst(Math.random()*innerWidth, Math.random()*innerHeight, 60), i*200);
+      document.body.style.transition = 'filter 0.3s';
+      document.body.style.filter = 'brightness(1.2)';
+      setTimeout(() => document.body.style.filter = 'brightness(1)', 300);
+    }
+
+    // Flip cards toggle for mobile
+    document.querySelectorAll('.flip-card').forEach(card => {
+      card.addEventListener('click', () => card.classList.toggle('flipped'));
+    });
+
+    // Початковий залп
+    setTimeout(() => burst(innerWidth/2, innerHeight/3, 80), 500);
+  </script>
+</body>
+</html>
